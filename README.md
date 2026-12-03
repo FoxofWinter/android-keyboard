@@ -1,4 +1,4 @@
-https://raw.githubusercontent.com/FoxofWinter/android-keyboard/refs/heads/master/yapper_keyboard_showcase.mp4
+https://github.com/FoxofWinter/android-keyboard/blob/master/yapper_keyboard_showcase.mp4
 
 ![](the_original_yapper.gif)
 
