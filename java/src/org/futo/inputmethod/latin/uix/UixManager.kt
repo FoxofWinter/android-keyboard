@@ -155,6 +155,16 @@ import org.futo.inputmethod.v2keyboard.SplitKeyboardSize
 import org.futo.inputmethod.v2keyboard.opposite
 import java.util.Locale
 import kotlin.math.roundToInt
+import androidx.compose.foundation.Image
+import androidx.compose.runtime.IntState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.res.imageResource
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.drop
 
 val LocalManager = staticCompositionLocalOf<KeyboardManagerForAction> {
     error("No LocalManager provided")
@@ -210,6 +220,7 @@ fun BoxScope.KeyboardBackground(
     colorScheme: KeyboardColorScheme,
     computedSize: ComputedKeyboardSize? = null,
     useThumbnail: Boolean = false,
+    keyPressCounter: IntState? = null,
 ) {
     val backgroundBrush = colorScheme.keyboardBackgroundGradient ?: SolidColor(colorScheme.keyboardSurface)
     val advanced = colorScheme.extended.advancedThemeOptions
@@ -226,6 +237,26 @@ fun BoxScope.KeyboardBackground(
             )
         } else it
     }
+
+    val showPressedImage = remember {
+        mutableStateOf(false)
+    }
+
+    if (keyPressCounter != null) {
+        LaunchedEffect(keyPressCounter) {
+            snapshotFlow { keyPressCounter.intValue }
+                .drop(1)
+                .collectLatest {
+                    showPressedImage.value = true
+                    delay(100)
+                    showPressedImage.value = false
+                }
+        }
+    }
+
+    val pressedImage = if (keyPressCounter != null && !useThumbnail) {
+        ImageBitmap.imageResource(R.drawable.key_press_bg)
+    } else null
 
     when {
         shader != null -> KeyboardSurfaceShaderBackground(shader, modifier = Modifier.matchParentSize())
@@ -250,7 +281,7 @@ fun BoxScope.KeyboardBackground(
                 translate(0f, size.height - fixedHeight) {
                     scale(canvasScale, pivot = Offset.Zero) {
                         translate(offset.x, offset.y) {
-                            drawImage(image)
+                            drawImage(if (showPressedImage.value && pressedImage != null) pressedImage else image)
                         }
                     }
                 }
@@ -604,6 +635,9 @@ class UixManager(private val latinIME: LatinIME) {
     private val keyboardManagerForAction = UixActionKeyboardManager(this, latinIME)
 
     private var mainKeyboardHidden = mutableStateOf(false)
+
+    val keyPressCounter = mutableIntStateOf(0)
+    fun notifyKeyPressed() { keyPressCounter.intValue++ }
 
     fun getCurrentLayoutName(): String =
         getPrimaryLayoutOverride(latinIME.currentInputEditorInfo)
@@ -1034,7 +1068,7 @@ class UixManager(private val latinIME: LatinIME) {
             // Blocks any input to inputDarkener within the keyboard
             .pointerInput(Unit) {}
         ) {
-            KeyboardBackground(LocalKeyboardScheme.current, latinIME.size.value)
+            KeyboardBackground(LocalKeyboardScheme.current, latinIME.size.value, keyPressCounter = keyPressCounter)
 
             CompositionLocalProvider(LocalKeyboardPadding provides KeyboardPadding(
                     left = padding.left.toDp().coerceAtLeast(0.dp),

@@ -21,6 +21,8 @@ import android.media.AudioManager;
 import android.os.Vibrator;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
+import android.media.AudioAttributes;
+import android.media.SoundPool;
 
 import org.futo.inputmethod.latin.common.Constants;
 import org.futo.inputmethod.latin.settings.SettingsValues;
@@ -34,6 +36,9 @@ import org.futo.inputmethod.latin.settings.SettingsValues;
 public final class AudioAndHapticFeedbackManager {
     private AudioManager mAudioManager;
     private Vibrator mVibrator;
+    private SoundPool mSoundPool;
+    private int mSoundId;
+    //private int mLastStreamId;
 
     private SettingsValues mSettingsValues;
     private boolean mSoundOn;
@@ -56,6 +61,15 @@ public final class AudioAndHapticFeedbackManager {
     private void initInternal(final Context context) {
         mAudioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
         mVibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        if (mSoundPool != null) mSoundPool.release();
+        mSoundPool = new SoundPool.Builder()
+                .setMaxStreams(4)
+                .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build())
+                .build();
+        mSoundId = mSoundPool.load(context, R.raw.yapyap, 1);
     }
 
     public void performHapticAndAudioFeedback(final int code,
@@ -90,22 +104,28 @@ public final class AudioAndHapticFeedbackManager {
         if (!mSoundOn) {
             return;
         }
-        final int sound;
-        switch (code) {
-        case Constants.CODE_DELETE:
-            sound = AudioManager.FX_KEYPRESS_DELETE;
-            break;
-        case Constants.CODE_ENTER:
-            sound = AudioManager.FX_KEYPRESS_RETURN;
-            break;
-        case Constants.CODE_SPACE:
-            sound = AudioManager.FX_KEYPRESS_SPACEBAR;
-            break;
-        default:
-            sound = AudioManager.FX_KEYPRESS_STANDARD;
-            break;
+        //final int sound;
+        //switch (code) {
+        //case Constants.CODE_DELETE:
+        //    sound = AudioManager.FX_KEYPRESS_DELETE;
+        //    break;
+        //case Constants.CODE_ENTER:
+        //    sound = AudioManager.FX_KEYPRESS_RETURN;
+        //    break;
+        //case Constants.CODE_SPACE:
+        //    sound = AudioManager.FX_KEYPRESS_SPACEBAR;
+        //    break;
+        //default:
+        //    sound = AudioManager.FX_KEYPRESS_STANDARD;
+        //    break;
+        //}
+        //mAudioManager.playSoundEffect(sound, mSettingsValues.mKeypressSoundVolume);
+        if (Constants.isLetterCode(code)) {
+            //if (mLastStreamId != 0) mSoundPool.stop(mLastStreamId);
+            //mLastStreamId = mSoundPool.play(mSoundId, 1f, 1f, 1, 0, 1f);
+            final float volume = mSettingsValues.mKeypressSoundVolume >= 0 ? mSettingsValues.mKeypressSoundVolume : 1f;
+            mSoundPool.play(mSoundId, volume, volume, 1, 0, 1f);
         }
-        mAudioManager.playSoundEffect(sound, mSettingsValues.mKeypressSoundVolume);
     }
 
     public void performHapticFeedback(final View viewToPerformHapticFeedbackOn, final boolean repeatKey) {
