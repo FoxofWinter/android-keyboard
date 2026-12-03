@@ -1,3 +1,17 @@
+https://raw.githubusercontent.com/FoxofWinter/android-keyboard/refs/heads/master/yapper_keyboard_showcase.mp4
+
+![](the_original_yapper.gif)
+
+# Disclaimer
+
+This repository is a modified fork of FUTO Keyboard.
+
+I wanted to have an animated background image that reacts to me typing, so I added a background image triggered by any key press. This image is hardcoded in `java/res/drawable-nodpi/key_press_bg.png`. It can't be changed with settings (because I didn't bother), one would need to recompile the code to use another one. That's why, for the intended experience, you need to set the keyboard background to the original image (using the GIF will take the first frame).
+
+I also changed the behavior of the typing sound effect, using a custom sound hardcoded in `java/res/raw/yapyap.mp3`. The volume slider in settings works, and the sounds are considered as notifications by Android for some reason.
+
+PS: this creature is an Experiment from the game Casualties: Unknown
+
 # FUTO Keyboard
 
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.
